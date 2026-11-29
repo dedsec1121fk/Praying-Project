@@ -89,15 +89,14 @@
     "NP",
     "SL",
     "BR",
-    "ES",
-    "DM"
+    "ES"
   ],
   "schema": 1,
   "selected": {
-    "capital": "Suva",
-    "country": "Fiji",
-    "iso2": "FJ",
-    "timezone": "Pacific/Fiji"
+    "capital": "Roseau",
+    "country": "Dominica",
+    "iso2": "DM",
+    "timezone": "America/Dominica"
   },
-  "selection_period": "2026-11-28"
+  "selection_period": "2026-11-29"
 }
