@@ -88,15 +88,14 @@
     "CA",
     "NP",
     "SL",
-    "BR",
-    "ES"
+    "BR"
   ],
   "schema": 1,
   "selected": {
-    "capital": "Roseau",
-    "country": "Dominica",
-    "iso2": "DM",
-    "timezone": "America/Dominica"
+    "capital": "Madrid",
+    "country": "Spain",
+    "iso2": "ES",
+    "timezone": "Europe/Madrid"
   },
-  "selection_period": "2026-11-29"
+  "selection_period": "2026-11-30"
 }
