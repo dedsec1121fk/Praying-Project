@@ -87,15 +87,14 @@
     "TT",
     "CA",
     "NP",
-    "SL",
-    "BR"
+    "SL"
   ],
   "schema": 1,
   "selected": {
-    "capital": "Madrid",
-    "country": "Spain",
-    "iso2": "ES",
-    "timezone": "Europe/Madrid"
+    "capital": "Brasília",
+    "country": "Brazil",
+    "iso2": "BR",
+    "timezone": "America/Sao_Paulo"
   },
-  "selection_period": "2026-11-30"
+  "selection_period": "2026-12-01"
 }
