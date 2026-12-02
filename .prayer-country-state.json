@@ -86,15 +86,14 @@
     "TM",
     "TT",
     "CA",
-    "NP",
-    "SL"
+    "NP"
   ],
   "schema": 1,
   "selected": {
-    "capital": "Brasília",
-    "country": "Brazil",
-    "iso2": "BR",
-    "timezone": "America/Sao_Paulo"
+    "capital": "Freetown",
+    "country": "Sierra Leone",
+    "iso2": "SL",
+    "timezone": "Africa/Freetown"
   },
-  "selection_period": "2026-12-01"
+  "selection_period": "2026-12-02"
 }
