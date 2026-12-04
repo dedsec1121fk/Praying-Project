@@ -85,15 +85,14 @@
     "NE",
     "TM",
     "TT",
-    "CA",
-    "NP"
+    "CA"
   ],
   "schema": 1,
   "selected": {
-    "capital": "Freetown",
-    "country": "Sierra Leone",
-    "iso2": "SL",
-    "timezone": "Africa/Freetown"
+    "capital": "Kathmandu",
+    "country": "Nepal",
+    "iso2": "NP",
+    "timezone": "Asia/Kathmandu"
   },
-  "selection_period": "2026-12-02"
+  "selection_period": "2026-12-03"
 }
