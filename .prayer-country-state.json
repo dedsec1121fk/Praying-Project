@@ -84,15 +84,14 @@
     "IE",
     "NE",
     "TM",
-    "TT",
-    "CA"
+    "TT"
   ],
   "schema": 1,
   "selected": {
-    "capital": "Kathmandu",
-    "country": "Nepal",
-    "iso2": "NP",
-    "timezone": "Asia/Kathmandu"
+    "capital": "Ottawa",
+    "country": "Canada",
+    "iso2": "CA",
+    "timezone": "America/Toronto"
   },
-  "selection_period": "2026-12-03"
+  "selection_period": "2026-12-04"
 }
