@@ -83,15 +83,14 @@
     "TV",
     "IE",
     "NE",
-    "TM",
-    "TT"
+    "TM"
   ],
   "schema": 1,
   "selected": {
-    "capital": "Ottawa",
-    "country": "Canada",
-    "iso2": "CA",
-    "timezone": "America/Toronto"
+    "capital": "Port of Spain",
+    "country": "Trinidad and Tobago",
+    "iso2": "TT",
+    "timezone": "America/Port_of_Spain"
   },
-  "selection_period": "2026-12-04"
+  "selection_period": "2026-12-05"
 }
