@@ -82,15 +82,14 @@
     "TZ",
     "TV",
     "IE",
-    "NE",
-    "TM"
+    "NE"
   ],
   "schema": 1,
   "selected": {
-    "capital": "Port of Spain",
-    "country": "Trinidad and Tobago",
-    "iso2": "TT",
-    "timezone": "America/Port_of_Spain"
+    "capital": "Ashgabat",
+    "country": "Turkmenistan",
+    "iso2": "TM",
+    "timezone": "Asia/Ashgabat"
   },
-  "selection_period": "2026-12-05"
+  "selection_period": "2026-12-06"
 }
