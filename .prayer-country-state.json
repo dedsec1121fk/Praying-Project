@@ -81,15 +81,14 @@
     "DK",
     "TZ",
     "TV",
-    "IE",
-    "NE"
+    "IE"
   ],
   "schema": 1,
   "selected": {
-    "capital": "Ashgabat",
-    "country": "Turkmenistan",
-    "iso2": "TM",
-    "timezone": "Asia/Ashgabat"
+    "capital": "Niamey",
+    "country": "Niger",
+    "iso2": "NE",
+    "timezone": "Africa/Niamey"
   },
-  "selection_period": "2026-12-06"
+  "selection_period": "2026-12-07"
 }
