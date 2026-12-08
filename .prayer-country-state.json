@@ -80,15 +80,14 @@
     "MC",
     "DK",
     "TZ",
-    "TV",
-    "IE"
+    "TV"
   ],
   "schema": 1,
   "selected": {
-    "capital": "Niamey",
-    "country": "Niger",
-    "iso2": "NE",
-    "timezone": "Africa/Niamey"
+    "capital": "Dublin",
+    "country": "Ireland",
+    "iso2": "IE",
+    "timezone": "Europe/Dublin"
   },
-  "selection_period": "2026-12-07"
+  "selection_period": "2026-12-08"
 }
