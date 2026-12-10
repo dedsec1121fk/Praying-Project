@@ -79,15 +79,14 @@
     "BZ",
     "MC",
     "DK",
-    "TZ",
-    "TV"
+    "TZ"
   ],
   "schema": 1,
   "selected": {
-    "capital": "Dublin",
-    "country": "Ireland",
-    "iso2": "IE",
-    "timezone": "Europe/Dublin"
+    "capital": "Funafuti",
+    "country": "Tuvalu",
+    "iso2": "TV",
+    "timezone": "Pacific/Funafuti"
   },
-  "selection_period": "2026-12-08"
+  "selection_period": "2026-12-09"
 }
