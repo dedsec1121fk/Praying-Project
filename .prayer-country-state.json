@@ -77,15 +77,14 @@
     "KW",
     "VA",
     "BZ",
-    "MC",
-    "DK"
+    "MC"
   ],
   "schema": 1,
   "selected": {
-    "capital": "Dodoma",
-    "country": "Tanzania",
-    "iso2": "TZ",
-    "timezone": "Africa/Dar_es_Salaam"
+    "capital": "Copenhagen",
+    "country": "Denmark",
+    "iso2": "DK",
+    "timezone": "Europe/Copenhagen"
   },
-  "selection_period": "2026-12-10"
+  "selection_period": "2026-12-11"
 }
