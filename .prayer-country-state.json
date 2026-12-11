@@ -78,15 +78,14 @@
     "VA",
     "BZ",
     "MC",
-    "DK",
-    "TZ"
+    "DK"
   ],
   "schema": 1,
   "selected": {
-    "capital": "Funafuti",
-    "country": "Tuvalu",
-    "iso2": "TV",
-    "timezone": "Pacific/Funafuti"
+    "capital": "Dodoma",
+    "country": "Tanzania",
+    "iso2": "TZ",
+    "timezone": "Africa/Dar_es_Salaam"
   },
-  "selection_period": "2026-12-09"
+  "selection_period": "2026-12-10"
 }
