@@ -75,15 +75,14 @@
     "BH",
     "KR",
     "KW",
-    "VA",
-    "BZ"
+    "VA"
   ],
   "schema": 1,
   "selected": {
-    "capital": "Monaco",
-    "country": "Monaco",
-    "iso2": "MC",
-    "timezone": "Europe/Monaco"
+    "capital": "Belmopan",
+    "country": "Belize",
+    "iso2": "BZ",
+    "timezone": "America/Belize"
   },
-  "selection_period": "2026-12-12"
+  "selection_period": "2026-12-13"
 }
