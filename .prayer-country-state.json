@@ -76,15 +76,14 @@
     "KR",
     "KW",
     "VA",
-    "BZ",
-    "MC"
+    "BZ"
   ],
   "schema": 1,
   "selected": {
-    "capital": "Copenhagen",
-    "country": "Denmark",
-    "iso2": "DK",
-    "timezone": "Europe/Copenhagen"
+    "capital": "Monaco",
+    "country": "Monaco",
+    "iso2": "MC",
+    "timezone": "Europe/Monaco"
   },
-  "selection_period": "2026-12-11"
+  "selection_period": "2026-12-12"
 }
