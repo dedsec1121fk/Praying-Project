@@ -74,15 +74,14 @@
     "BJ",
     "BH",
     "KR",
-    "KW",
-    "VA"
+    "KW"
   ],
   "schema": 1,
   "selected": {
-    "capital": "Belmopan",
-    "country": "Belize",
-    "iso2": "BZ",
-    "timezone": "America/Belize"
+    "capital": "Vatican City",
+    "country": "Vatican City",
+    "iso2": "VA",
+    "timezone": "Europe/Vatican"
   },
-  "selection_period": "2026-12-13"
+  "selection_period": "2026-12-14"
 }
