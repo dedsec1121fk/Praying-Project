@@ -73,15 +73,14 @@
     "KH",
     "BJ",
     "BH",
-    "KR",
-    "KW"
+    "KR"
   ],
   "schema": 1,
   "selected": {
-    "capital": "Vatican City",
-    "country": "Vatican City",
-    "iso2": "VA",
-    "timezone": "Europe/Vatican"
+    "capital": "Kuwait City",
+    "country": "Kuwait",
+    "iso2": "KW",
+    "timezone": "Asia/Kuwait"
   },
-  "selection_period": "2026-12-14"
+  "selection_period": "2026-12-15"
 }
