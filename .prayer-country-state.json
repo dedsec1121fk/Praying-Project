@@ -72,15 +72,14 @@
     "PG",
     "KH",
     "BJ",
-    "BH",
-    "KR"
+    "BH"
   ],
   "schema": 1,
   "selected": {
-    "capital": "Kuwait City",
-    "country": "Kuwait",
-    "iso2": "KW",
-    "timezone": "Asia/Kuwait"
+    "capital": "Seoul",
+    "country": "South Korea",
+    "iso2": "KR",
+    "timezone": "Asia/Seoul"
   },
-  "selection_period": "2026-12-15"
+  "selection_period": "2026-12-16"
 }
