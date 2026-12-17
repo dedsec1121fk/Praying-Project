@@ -71,15 +71,14 @@
     "FR",
     "PG",
     "KH",
-    "BJ",
-    "BH"
+    "BJ"
   ],
   "schema": 1,
   "selected": {
-    "capital": "Seoul",
-    "country": "South Korea",
-    "iso2": "KR",
-    "timezone": "Asia/Seoul"
+    "capital": "Manama",
+    "country": "Bahrain",
+    "iso2": "BH",
+    "timezone": "Asia/Bahrain"
   },
-  "selection_period": "2026-12-16"
+  "selection_period": "2026-12-17"
 }
