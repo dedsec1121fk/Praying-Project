@@ -70,15 +70,14 @@
     "CF",
     "FR",
     "PG",
-    "KH",
-    "BJ"
+    "KH"
   ],
   "schema": 1,
   "selected": {
-    "capital": "Manama",
-    "country": "Bahrain",
-    "iso2": "BH",
-    "timezone": "Asia/Bahrain"
+    "capital": "Porto-Novo",
+    "country": "Benin",
+    "iso2": "BJ",
+    "timezone": "Africa/Porto-Novo"
   },
-  "selection_period": "2026-12-17"
+  "selection_period": "2026-12-18"
 }
