@@ -69,15 +69,14 @@
     "CU",
     "CF",
     "FR",
-    "PG",
-    "KH"
+    "PG"
   ],
   "schema": 1,
   "selected": {
-    "capital": "Porto-Novo",
-    "country": "Benin",
-    "iso2": "BJ",
-    "timezone": "Africa/Porto-Novo"
+    "capital": "Phnom Penh",
+    "country": "Cambodia",
+    "iso2": "KH",
+    "timezone": "Asia/Phnom_Penh"
   },
-  "selection_period": "2026-12-18"
+  "selection_period": "2026-12-19"
 }
