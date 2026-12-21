@@ -67,15 +67,14 @@
     "PL",
     "ID",
     "CU",
-    "CF",
-    "FR"
+    "CF"
   ],
   "schema": 1,
   "selected": {
-    "capital": "Port Moresby",
-    "country": "Papua New Guinea",
-    "iso2": "PG",
-    "timezone": "Pacific/Port_Moresby"
+    "capital": "Paris",
+    "country": "France",
+    "iso2": "FR",
+    "timezone": "Europe/Paris"
   },
-  "selection_period": "2026-12-20"
+  "selection_period": "2026-12-21"
 }
