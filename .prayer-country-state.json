@@ -66,15 +66,14 @@
     "GM",
     "PL",
     "ID",
-    "CU",
-    "CF"
+    "CU"
   ],
   "schema": 1,
   "selected": {
-    "capital": "Paris",
-    "country": "France",
-    "iso2": "FR",
-    "timezone": "Europe/Paris"
+    "capital": "Bangui",
+    "country": "Central African Republic",
+    "iso2": "CF",
+    "timezone": "Africa/Bangui"
   },
-  "selection_period": "2026-12-21"
+  "selection_period": "2026-12-22"
 }
