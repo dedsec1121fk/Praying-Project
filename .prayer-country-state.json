@@ -65,15 +65,14 @@
     "SA",
     "GM",
     "PL",
-    "ID",
-    "CU"
+    "ID"
   ],
   "schema": 1,
   "selected": {
-    "capital": "Bangui",
-    "country": "Central African Republic",
-    "iso2": "CF",
-    "timezone": "Africa/Bangui"
+    "capital": "Havana",
+    "country": "Cuba",
+    "iso2": "CU",
+    "timezone": "America/Havana"
   },
-  "selection_period": "2026-12-22"
+  "selection_period": "2026-12-23"
 }
