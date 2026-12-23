@@ -586,3 +586,27 @@ body.startup-lock .web-app{visibility:hidden!important;pointer-events:none!impor
 
 .retry-detail{border:0;border-radius:1rem;padding:.7rem 1rem;background:#bde7ff;color:#10203a;font-weight:700;cursor:pointer}
 .modal-content{min-width:0;overflow-wrap:anywhere}
+
+.saint-card-media{width:100%;position:relative;flex:none}
+.saint-card-media img{position:absolute;inset:0;width:100%;height:100%;background-repeat:no-repeat;background-position:center}
+.saint-card[data-category="bible"]{border-color:#eac67e;color:#ffe1a0}
+#reader{width:min(760px,96vw);max-width:96vw;padding:0;border:1px solid #7283a5;border-radius:20px;background:#142442;color:#fff;max-height:95dvh}
+#reader::backdrop{background:#050b19d9}
+.reader-shell{display:flex;flex-direction:column;height:90vh;height:90dvh}
+.reader-shell header,.reader-shell footer,.book-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px}
+.reader-shell header{font:700 1.35rem Georgia,serif;color:#ffdea0}
+.reader-shell button,.reader-shell select,.passages button{border:1px solid #98b3d5;border-radius:12px;padding:9px 12px;min-height:44px;background:#243c62;color:#fff;font:inherit;cursor:pointer}
+.reader-shell select{min-width:0;flex:1}
+#chapter{max-width:45%}
+#readerClose{width:44px;padding:0;font:28px system-ui}
+#version{padding:0 15px 10px;color:#c5defc}
+#paper{overflow-y:auto;overscroll-behavior:contain;flex:1;background:#fcf7eb;color:#2e261e;padding:12px clamp(16px,5vw,44px) 36px;font:1.16rem/1.72 Georgia,serif}
+#paper h2{line-height:1.2;font-size:1.55rem}
+#paper p{margin:.65em 0}
+#paper .highlight{background:#ffe5a0}
+#paper sup,.passages sup{font:700 .78rem system-ui;color:#915022}
+.reader-shell button:disabled{opacity:.45;cursor:default}
+.passages button{margin:4px;font-size:.95rem}
+.passages summary{color:#bce3ff;padding:8px;cursor:pointer}
+.passages sup{color:#ffdc93}
+.source-list a{overflow-wrap:anywhere}

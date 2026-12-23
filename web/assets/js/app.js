@@ -7,8 +7,6 @@
   const matchCount=document.getElementById('matchCount');
   const emptyState=document.getElementById('emptyState');
   const catalogSection=document.getElementById('catalogSection');
-  const offlineBtn=document.getElementById('offlineBtn');
-  const offlineStatus=document.getElementById('offlineStatus');
   const scrollTrack=document.getElementById('scrollTrack');
   const scrollThumb=document.getElementById('scrollThumb');
   const scrollPercent=document.getElementById('scrollPercent');
@@ -33,7 +31,7 @@
       source:'Primary source / reference',imageSource:'Image source',localIllustration:'Local illustrative icon',detailed:'Expanded source-based profile',localRecord:'Complete local record',
       result:'match',results:'matches',detailLoading:'Loading full profile…',detailError:'The full local profile could not be loaded.',
       startup:'Preparing the saints catalog',startupSub:'Loading the catalog and the first visible icons…',
-      ready:'Catalog ready',metadata:'Search details & associations',offline:'Download for offline use',offlinePreparing:'Preparing offline download…',offlineReady:'Full website cached for offline use',offlineFailed:'Offline download could not finish',offlineUnsupported:'Offline cache requires a secure HTTPS browser',
+      ready:'Catalog ready',metadata:'Search details & associations',
       category:{christ:'Christ & Spirit',theotokos:'Theotokos',angel:'Angel / Heavenly Power',forefather:'Forefather',righteous:'Old Testament Righteous',prophet:'Prophet',apostle:'Apostle / Evangelist','nt-saint':'New Testament Saint','church-saint':'Church Saint',feast:'Feast','biblical-context':'Biblical Context',parable:'Parable',psalm:'Psalm','scripture-story':'Scripture Story'}
     },
     el:{
@@ -44,7 +42,7 @@
       source:'Κύρια πηγή / αναφορά',imageSource:'Πηγή εικόνας',localIllustration:'Τοπική εικονογραφική απεικόνιση',detailed:'Εκτεταμένο προφίλ βασισμένο σε πηγές',localRecord:'Πλήρης τοπική καταγραφή',
       result:'αποτέλεσμα',results:'αποτελέσματα',detailLoading:'Φόρτωση πλήρους προφίλ…',detailError:'Δεν ήταν δυνατή η φόρτωση του πλήρους τοπικού προφίλ.',
       startup:'Προετοιμασία του καταλόγου των αγίων',startupSub:'Φόρτωση του καταλόγου και των πρώτων ορατών εικόνων…',
-      ready:'Ο κατάλογος είναι έτοιμος',metadata:'Στοιχεία αναζήτησης & συσχετισμοί',offline:'Λήψη για πλήρη χρήση εκτός σύνδεσης',offlinePreparing:'Προετοιμασία λήψης εκτός σύνδεσης…',offlineReady:'Ολόκληρη η ιστοσελίδα αποθηκεύτηκε για χρήση εκτός σύνδεσης',offlineFailed:'Η λήψη εκτός σύνδεσης δεν ολοκληρώθηκε',offlineUnsupported:'Η αποθήκευση εκτός σύνδεσης απαιτεί ασφαλή σύνδεση HTTPS',
+      ready:'Ο κατάλογος είναι έτοιμος',metadata:'Στοιχεία αναζήτησης & συσχετισμοί',
       category:{christ:'Χριστός & Πνεύμα',theotokos:'Θεοτόκος',angel:'Άγγελος / Ουράνια Δύναμη',forefather:'Προπάτορας',righteous:'Δίκαιος Παλαιάς Διαθήκης',prophet:'Προφήτης',apostle:'Απόστολος / Ευαγγελιστής','nt-saint':'Άγιος Καινής Διαθήκης','church-saint':'Άγιος Εκκλησίας',feast:'Εορτή','biblical-context':'Βιβλικό Πλαίσιο',parable:'Παραβολή',psalm:'Ψαλμός','scripture-story':'Βιβλική Ιστορία'}
     }
   };
@@ -79,6 +77,8 @@
     });
     return searchMetadataPromise;
   }
+  const bible={id:'holy-bible',name:{en:'Holy Bible',el:'Αγία Γραφή'},image:'web/images/catalog/holy-bible.svg',category:'bible'};
+  searchIndex.set(bible.id,norm('Holy Bible Scripture Old New Testament Αγία Γραφή Βίβλος Παλαιά Καινή Διαθήκη'));
   const featuredIds=['jesus-christ','holy-spirit','theotokos','archangel-michael','archangel-gabriel','archangel-raphael','john-baptist','peter','paul','andrew','john-theologian','james-zebedee','mary-magdalene','stephen','george','demetrios','nicholas','nektarios','john-chrysostom','basil-great','gregory-theologian','gregory-palamas','constantine-helen','paisios','porphyrios','seraphim-sarov','spyridon','athanasius-great','cyril-alexandria','maximus-confessor','isaac-syrian','mary-egypt','moses','elijah','david','daniel','abraham','sarah','isaac','jacob','joseph-patriarch','noah','job','pentecost','nativity-christ','theophany','transfiguration','dormition','annunciation','pascha'];
   const featuredSet=new Set(featuredIds);
   const ordered=[...entries].sort((a,b)=>{
@@ -89,6 +89,7 @@
     return an.localeCompare(bn);
   });
 
+  ordered.unshift(bible);
   function matches(){
     const q=norm(state.query.trim());
     if(!q)return ordered;
@@ -110,8 +111,13 @@
     const connection=navigator.connection;
     const compact=img.id!=='modalImage' && (connection?.saveData || /2g|3g/.test(connection?.effectiveType||''));
     const chain=thumbChain(compact?{...e,imageLocalReal:null}:e);
+    if(img.id!=='modalImage'&&e.imageLocalReal&&!compact){
+      img.style.backgroundImage='url("'+imageUrl(e.image)+'")';
+      img.style.backgroundSize='contain';
+    }
     img.dataset.entry=e.id;
     let i=0;
+    img.onload=()=>{img.style.backgroundImage=''};
     img.onerror=()=>{
       if(++i>=chain.length){img.onerror=null;return}
       img.src=chain[i];
@@ -194,6 +200,52 @@
   }
   function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
   function addSection(body,title,text,cls=''){text=locText(text);title=locText(title);if(!text)return;const section=document.createElement('section');section.className='profile-section'+(cls?` ${cls}`:'');const h=document.createElement('h3');h.textContent=title;const p=document.createElement('p');p.textContent=text;section.append(h,p);body.append(section)}
+  const furtherReading={
+  "david-gareji": "https://www.oca.org/saints/lives/2047/06/09/502-saint-david-gareji-and-venerable-lucian-spiritual-son-of-saint-d",
+  "david-gareja": "https://www.oca.org/saints/lives/2047/06/09/502-saint-david-gareji-and-venerable-lucian-spiritual-son-of-saint-d",
+  "life-giving-spring": "https://www.oca.org/saints/lives/1000/04/05/32-bright-friday-the-life-giving-fountain-of-the-mother-of-god",
+  "all-saints-north-america": "https://www.oca.org/saints/lives/2024/07/07/49-synaxis-of-the-saints-of-north-america",
+  "clean-monday": "https://www.goarch.org/-/did-you-know-clean-monday-march-18",
+  "raphail-nicholas-irene": "https://www.oca.org/saints/lives/2024/04/09/108897-new-martyrs-raphael-nicholas-and-irene-of-lesbos",
+  "leave-taking-pascha": "https://www.oca.org/saints/lives/9999/08/04/41-leavetaking-of-pascha",
+  "chrysostomos-smyrna": "https://orthodoxwiki.org/Chrysostomos_%28Kalafatis%29_of_Smyrna",
+  "fathers-seven-councils": "https://www.oca.org/orthodoxy/the-orthodox-faith/church-history/eighth-century/iconoclasm",
+  "dormition": "https://www.oca.org/orthodoxy/the-orthodox-faith/worship/the-church-year/dormition-of-the-theotokos",
+  "nativity-theotokos": "https://www.oca.org/orthodoxy/the-orthodox-faith/worship/the-church-year/nativity-of-the-theotokos",
+  "entry-theotokos": "https://www.oca.org/saints/lives/2026/11/21/103357-the-entry-of-the-most-holy-mother-of-god-into-the-temple",
+  "all-saints-local": "https://www.oca.org/saints/all-lives/2014/06/22",
+  "new-martyrs-constantinople": "https://www.oca.org/saints/all-lives/0203/05/01"
+};
+  function profileSources(e,k){
+    const sources=[],seen=new Set();
+    function add(item){
+      const key=item.url||JSON.stringify(item.label);
+      if(!key||seen.has(key))return;
+      seen.add(key);sources.push(item);
+    }
+    if(furtherReading[e.id])add({url:furtherReading[e.id],label:{
+      en:'Further reading · '+e.name.en,el:'Περαιτέρω ανάγνωση · '+e.name.el+' (EN)'}});
+    const months='January February March April May June July August September October November December'.split(' ');
+    const date=String(e.feast?.en||'').match(/\b(\d{1,2}) (\w+)/);
+    const month=date&&months.indexOf(date[2])+1;
+    const existing=[...(e.sources||[]),...(k?.sources||[])];
+    for(const src of existing){
+      if(!src||/^https:\/\/www\.oca\.org\/fs\/?$|goarch\.org\/-\/social-ethos/.test(src.url||''))continue;
+      if(src.url?.includes('/saints/lives?q=')&&(month||furtherReading[e.id]))continue;
+      add(src);
+    }
+    if(month&&+date[1]>0&&+date[1]<=31){
+      const stamp='2024/'+String(month).padStart(2,'0')+'/'+date[1].padStart(2,'0');
+      add({url:'https://www.oca.org/saints/all-lives/'+stamp,label:{
+        en:'Orthodox Church in America · Lives for '+date[0],
+        el:'Ορθόδοξη Εκκλησία Αμερικής · Βίοι της ημέρας (EN)'}});
+    }
+    if(!sources.some(x=>x.url)&&!['biblical-context','psalm','scripture-story','parable'].includes(e.category)){
+      add({url:'https://www.oca.org/saints/lives?q='+encodeURIComponent(e.name.en.replace(/^Saint /,'')),label:{
+        en:'Search the OCA Lives of the Saints for '+e.name.en,el:'Αναζήτηση στους Βίους της Ορθόδοξης Εκκλησίας Αμερικής (EN)'}});
+    }
+    return sources;
+  }
   function addSources(body,sources,lang){
     if(!Array.isArray(sources)||!sources.length)return;const section=document.createElement('section');section.className='profile-section';const h=document.createElement('h3');h.textContent=lang==='el'?'Πηγές & περαιτέρω ανάγνωση':'Sources & further reading';const ul=document.createElement('ul');ul.className='source-list';
     for(const s of sources){if(!s)continue;let label=(s.label&&((typeof s.label==='object'&&s.label[lang])||s.label.en))||s.url;if(!label)continue;label=locText(label,lang);const li=document.createElement('li');if(s.url){const a=document.createElement('a');a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;li.append(a)}else{const span=document.createElement('span');span.textContent=label;li.append(span)}ul.append(li)}
@@ -249,6 +301,19 @@
     }
     document.getElementById('modalNotice').hidden=true; document.querySelectorAll('.tab').forEach(t=>{t.disabled=true;t.classList.toggle('active',t.dataset.tab===state.tab)});
   }
+  const catalogNotes=[
+  "Η ζωή και η διακονία του προσώπου μαρτυρούν πίστη, μετάνοια, προσευχή, αγάπη και σταθερότητα στον Χριστό.",
+  "This compact entry is intended for discovery; consult an Orthodox synaxarion for the full life and hymns.",
+  "Η σύντομη καταχώριση προορίζεται για ανακάλυψη· για πλήρη βίο και ύμνους συμβουλευτείτε ορθόδοξο συναξάρι.",
+  "This concise entry is included so the searchable biblical network covers more of Scripture.",
+  "Η σύντομη καταχώριση προστέθηκε ώστε ο αναζητήσιμος βιβλικός ιστός να καλύπτει περισσότερα πρόσωπα της Γραφής.",
+  "The entry provides a compact point of reference for the feast within the wider network.",
+  "Η καταχώριση δίνει ένα σύντομο σημείο αναφοράς μέσα στον ευρύτερο ιστό.",
+  "This index-style entry helps make lesser-known names and beings searchable without presenting them as saints.",
+  "Η συνοπτική καταχώριση βοηθά να αναζητούνται λιγότερο γνωστά ονόματα και όντα χωρίς να παρουσιάζονται ως άγιοι.",
+  "Η συνοπτική καταχώριση προορίζεται για ανακάλυψη· για πλήρη βίο και λειτουργικά κείμενα συμβουλευτείτε συναξάρι.",
+  "Η τοπική καταχώριση καταγράφει τη θέση του προσώπου στη μνήμη της Εκκλησίας και τη σχετική εορτή."
+];
   function populateModal(){
     const base=byId.get(state.active); if(!base||activeDetail?.id!==base.id)return; const e=detailView(base),lang=state.lang;
     modal.dataset.loading='false'; document.querySelectorAll('.tab').forEach(t=>t.disabled=false);
@@ -260,20 +325,24 @@
     document.getElementById('modalCategory').textContent=UI[lang].category[e.category]||locText(e.category,lang);
     const body=document.getElementById('tabBody'); body.replaceChildren();
     if(state.tab==='description'){
+      window.Bible?.references(body,e);
       addMetadata(body,e.metadata,lang);
       addSection(body,UI[lang].description,(e.description&&e.description[lang])||(e.description&&e.description.en)||(e.story&&e.story[lang])||(e.story&&e.story.en)||'—','description-section');
     }else if(state.tab==='story'){
       const local=v=>typeof v==='string'?v:(v?.[lang]||v?.en||'');
       const seen=new Set();
       function section(title,value,cls='long'){
-        const t=String(local(value)).trim();
+        const t=catalogNotes.reduce((text,note)=>text.replace(note,''),String(local(value))).trim();
         const key=t.replace(/\s+/g,' ');
-        if(!key||seen.has(key))return;
+        if(!key||seen.has(key)||[...seen].some(previous=>previous.length>100&&previous.includes(key)&&key.length>80))return;
         seen.add(key);addSection(body,local(title),t,cls);
       }
       const k=e.knowledge?.[lang]||e.knowledge?.en;
       const profile=e.profile?.[lang]||e.profile?.en;
       section(UI[lang].story,local(e.story)||profile?.overview||e.description);
+      if(e.description&&local(e.description).length>local(e.story).length+90)section(UI[lang].description,e.description);
+      window.Bible?.references(body,e,true);
+      addSources(body,profileSources(e,k),lang);
       const label=local(e.contentQuality?.label);
       if(label){
         const badge=document.createElement('div');badge.className='profile-quality';
@@ -286,7 +355,7 @@
       }
       if(!seen.size)section(UI[lang].story,lang==='el'?'Δεν υπάρχει ακόμη αφήγηση.':'No narrative is available yet.');
       section(lang==='el'?'Τεκμηρίωση & βεβαιότητα':'Evidence & certainty',e.contentQuality?.note,'quality-note');
-      addSources(body,k?.sources?.length?k.sources:e.sources,lang);
+
     }else if(state.tab==='prayer'){
       addSection(body,UI[lang].prayer,(e.prayer&&e.prayer[lang])||(e.prayer&&e.prayer.en)||'—','prayer-section');
     }
@@ -294,19 +363,30 @@
     document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===state.tab));
   }
   async function openEntry(id){
+    if(id===bible.id){
+      if(window.Bible)window.Bible.open();
+      else{
+        const script=document.createElement('script');
+        script.src='web/assets/js/reader.js?v=31';
+        script.onload=()=>window.Bible?.open();
+        script.onerror=()=>alert(state.lang==='el'?'Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.':'Check your connection and try again.');
+        document.head.append(script);
+      }
+      return;
+    }
     const e=byId.get(id); if(!e)return;
-    unloadActiveDetails(); state.active=id; state.tab='description'; modal.scrollTop=0; modal.querySelector('.modal-content').scrollTop=0; populateModalLoading(e); showModalSafe();
+    unloadActiveDetails(); state.active=id; state.tab='story'; modal.scrollTop=0; modal.querySelector('.modal-content').scrollTop=0; populateModalLoading(e); showModalSafe();
     try{ await ensureDetails(e); if(state.active!==id)return; modal.dataset.loading='false'; document.querySelectorAll('.tab').forEach(t=>t.disabled=false); populateModal(); }
     catch(err){ if(err.message==='Detail load cancelled')return;console.error(err); if(state.active===id)populateModalLoading(e,true); }
   }
 
-  function createCard(e){
+  function createCard(e,priority=false){
     const card=document.createElement('button');
     card.type='button'; card.className='saint-card'; card.dataset.id=e.id; card.dataset.category=e.category;
     card.setAttribute('aria-label',locText(e.name?.[state.lang]||e.name?.en||e.id,state.lang));
     const media=document.createElement('div'); media.className='saint-card-media';
     const img=document.createElement('img');
-    img.loading='lazy'; img.decoding='async'; img.alt=locText(e.name?.[state.lang]||e.name?.en||'',state.lang); setIcon(img,e);
+    img.loading=priority?'eager':'lazy'; img.decoding='async'; img.alt=locText(e.name?.[state.lang]||e.name?.en||'',state.lang); setIcon(img,e);
     media.append(img);
     const name=document.createElement('div'); name.className='saint-card-name'; name.textContent=locText(e.name?.[state.lang]||e.name?.en||e.id,state.lang);
     card.append(media,name);
@@ -319,13 +399,13 @@
     cancelAnimationFrame(renderFrame);
     const list=matches();
     emptyState.hidden=!!list.length;
-    matchCount.textContent=state.query.trim()?`${list.length} ${list.length===1?UI[state.lang].result:UI[state.lang].results}`:`${entries.length}`;
+    matchCount.textContent=state.query.trim()?`${list.length} ${list.length===1?UI[state.lang].result:UI[state.lang].results}`:`${ordered.length}`;
     cardGrid.replaceChildren();
     let offset=0;
     function appendBatch(){
       const frag=document.createDocumentFragment();
       const end=Math.min(offset+(offset?64:32),list.length);
-      while(offset<end)frag.append(createCard(list[offset++]));
+      while(offset<end)frag.append(createCard(list[offset++],offset<=12));
       cardGrid.append(frag);
       if(offset<list.length)renderFrame=requestAnimationFrame(appendBatch);
       else requestAnimationFrame(updateScrollGuide);
@@ -339,7 +419,6 @@
     search.setAttribute('aria-label',UI[state.lang].search);
     document.querySelectorAll('[data-i18n]').forEach(el=>{const key=el.dataset.i18n;if(UI[state.lang][key])el.textContent=UI[state.lang][key]});
     document.querySelectorAll('.lang').forEach(btn=>btn.classList.toggle('active',btn.dataset.lang===state.lang));
-    if(offlineBtn){offlineBtn.setAttribute('aria-label',UI[state.lang].offline);offlineBtn.title=UI[state.lang].offline;if(storageGet('orthodox-offline-ready','')==='yes')offlineBtn.classList.add('ready')}
     if(!skipRender)renderCards();
     if(state.active){const e=byId.get(state.active);if(e&&activeDetail?.id===e.id)populateModal();else if(e)populateModalLoading(e)}
   }
@@ -356,30 +435,10 @@
     }
   }
 
-  function showOfflineStatus(text,ok=false){
-    if(!offlineStatus)return;offlineStatus.hidden=false;offlineStatus.textContent=text;offlineStatus.classList.toggle('ok',ok);clearTimeout(showOfflineStatus._t);showOfflineStatus._t=setTimeout(()=>{offlineStatus.hidden=true},ok?4200:6500);
-  }
   async function registerOfflineWorker(){
     if(!('serviceWorker' in navigator)||!window.isSecureContext)return null;
     try{return await navigator.serviceWorker.register('service-worker.js',{scope:'./'})}catch(err){console.warn('Service worker registration failed',err);return null}
   }
-  async function installOffline(){
-    if(!offlineBtn)return;
-    if(!window.isSecureContext||!('caches' in window)||!('serviceWorker' in navigator)){showOfflineStatus(UI[state.lang].offlineUnsupported);return}
-    offlineBtn.disabled=true;offlineBtn.classList.add('working');offlineBtn.textContent='0%';showOfflineStatus(UI[state.lang].offlinePreparing);
-    try{
-      await registerOfflineWorker();
-      if(navigator.storage?.persist)try{await navigator.storage.persist()}catch(_){}
-      const response=await fetch('web/offline-files.json',{cache:'no-store'});if(!response.ok)throw new Error('offline manifest unavailable');
-      const data=await response.json();const files=Array.isArray(data.files)?data.files:[];if(!files.length)throw new Error('offline manifest empty');
-      const cache=await caches.open(data.cacheName||'praying-project-offline-v29');let done=0,failed=0,cursor=0;
-      const worker=async()=>{while(true){const i=cursor++;if(i>=files.length)return;const url=files[i];try{const r=await fetch(url,{cache:'reload'});if(!r.ok)throw new Error(String(r.status));await cache.put(url,r.clone())}catch(_){failed++}done++;const percent=Math.round(done/files.length*100);offlineBtn.textContent=`${percent}%`;offlineBtn.setAttribute('aria-label',`${UI[state.lang].offline} ${percent}%`)}};
-      await Promise.all(Array.from({length:Math.min(6,files.length)},worker));
-      if(failed)throw new Error(`${failed} files failed`);
-      storageSet('orthodox-offline-ready','yes');offlineBtn.textContent='✓';offlineBtn.classList.remove('working');offlineBtn.classList.add('ready');showOfflineStatus(UI[state.lang].offlineReady,true);
-    }catch(err){console.error(err);offlineBtn.textContent='⇩';offlineBtn.classList.remove('working');showOfflineStatus(`${UI[state.lang].offlineFailed}: ${err.message||err}`)}finally{offlineBtn.disabled=false}
-  }
-
   function updateScrollGuide(){
     if(!catalogSection||!scrollThumb||!scrollTrack)return;
     const max=Math.max(0,catalogSection.scrollHeight-catalogSection.clientHeight);const ratio=max?catalogSection.scrollTop/max:0;
@@ -396,7 +455,6 @@
   scrollTrack?.addEventListener('pointerdown',e=>{if(e.target===scrollThumb||scrollThumb.contains(e.target))return;const rect=scrollTrack.getBoundingClientRect();const ratio=Math.max(0,Math.min(1,(e.clientY-rect.top)/rect.height));catalogSection.scrollTop=ratio*Math.max(0,catalogSection.scrollHeight-catalogSection.clientHeight)});
 
   if('serviceWorker' in navigator&&window.isSecureContext)registerOfflineWorker();
-  offlineBtn?.addEventListener('click',installOffline);
 
   let searchDebounce=0;
   search.addEventListener('focus',()=>{ensureSearchMetadata().catch(()=>{})});

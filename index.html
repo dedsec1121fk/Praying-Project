@@ -8,9 +8,9 @@
   <title>Orthodox Saints • Ορθόδοξοι Άγιοι</title>
   <link rel="icon" href="web/images/catalog/jesus-christ.svg" type="image/svg+xml" />
   <link rel="preload" as="script" href="web/data/runtime-index.js?v=29" />
-  <link rel="preload" as="script" href="web/assets/js/app.js?v=30" />
+  <link rel="preload" as="script" href="web/assets/js/app.js?v=31" />
   <link rel="manifest" href="web-app.webmanifest" />
-  <link rel="stylesheet" href="web/assets/css/styles.css" />
+  <link rel="stylesheet" href="web/assets/css/styles.css?v=31" />
 </head>
 <body>
   <div id="startupLoader" class="startup-loader" role="status" aria-live="polite" aria-label="Choose language and prepare the Orthodox web">
@@ -36,7 +36,6 @@
         <span class="search-icon" aria-hidden="true">⌕</span>
         <input id="search" type="search" placeholder="Search a saint, apostle, angel…" autocomplete="off" spellcheck="false" aria-label="Search the Orthodox web" />
         <span id="matchCount" class="match-count" aria-live="polite"></span>
-        <button id="offlineBtn" class="offline-btn" type="button" aria-label="Download website for offline use" title="Download for offline use">⇩</button>
         <span class="lang-switch" role="group" aria-label="Language">
           <button class="lang active" data-lang="en" type="button">EN</button>
           <button class="lang" data-lang="el" type="button">ΕΛ</button>
@@ -55,7 +54,6 @@
         </button>
       </div>
     </div>
-    <div id="offlineStatus" class="offline-status" role="status" aria-live="polite" hidden></div>
   </main>
 
   <dialog id="detailModal" class="modal">
@@ -85,6 +83,16 @@
     </div>
   </dialog>
 
-  <script src="web/assets/js/bootstrap.js?v=30"></script>
+  <dialog id="reader" aria-labelledby="readerTitle">
+    <div class="reader-shell">
+      <header><strong id="readerTitle">Holy Bible</strong><button id="readerClose" type="button" aria-label="Close">×</button></header>
+      <div class="book-controls"><select id="book"></select><select id="chapter"></select></div>
+      <small id="version"></small>
+      <article id="paper" tabindex="0" aria-live="polite"></article>
+      <footer><button id="previous" type="button"></button><button id="next" type="button"></button></footer>
+    </div>
+  </dialog>
+  <script src="web/assets/js/reader.js?v=31"></script>
+  <script src="web/assets/js/bootstrap.js?v=31"></script>
 </body>
 </html>

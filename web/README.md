@@ -28,23 +28,14 @@ Verified reusable iconography is mapped in `data/image-sources.json`. `tools/pre
 
 Psalms, parables, and Scripture-story cards intentionally use their dedicated bundled artwork rather than attempting to match them to an unrelated web image.
 
-## Browser offline installation
+## Bible and profiles
 
-The download button in the top search bar installs the complete deployed site into browser Cache Storage. The cache manifest includes the startup shell, all lazy detail bundles, catalog data, CSS/JavaScript, and repository images. A service worker then serves cached same-origin files when the network is unavailable.
-
-The browser must serve the site from **HTTPS** (or localhost) for service workers and Cache Storage. The installer requests persistent storage when supported, but browsers retain final control over storage quotas and eviction.
-
-Files involved:
-
-- `service-worker.js` — same-origin cache-first service worker.
-- `web-app.webmanifest` — installable web-app metadata.
-- `data/offline-files.json` — generated list of files for complete offline installation.
-- `tools/build_offline_manifest.py` — regenerates the list after content/image changes.
+The first tile opens the [English and Greek Bible reader](bible/README.md). Select a book and chapter or follow a reference in a profile. Returning readers resume at the last chapter on that device. The site caches requested resources automatically.
 
 ## Main files
 
-- `assets/js/app.js` — responsive catalog, rich search, metadata display, scroll guide, offline installer, language switch, and detail viewer.
-- `assets/css/styles.css` — cloud background, card grid, scroll guide, offline UI, and modal styling.
+- `assets/js/app.js` — responsive catalog, rich search, metadata display, scroll guide, language switch, and detail viewer.
+- `assets/css/styles.css` — cloud background, card grid, scroll guide, Bible reader, and modal styling.
 - `data/runtime-index.js` — lightweight startup/search index.
 - `data/detail-bundles/` — compact JSON bundles (up to 12 records each) loaded on demand; only the tapped record is parsed into active page memory.
 - `data/v24-expansion.js` — additional lesser-known saints/beings, Psalms, parables, and Scripture stories.
@@ -78,4 +69,4 @@ node --check service-worker.js
 
 The first visit asks for a language. Subsequent visits reuse it until you switch languages in the search bar. The first 32 cards appear without waiting for image downloads. The rest are added in batches, with lazy images and local fallbacks.
 
-Opening a card retrieves its detail bundle and caches it for reuse. The Story tab starts with the saved narrative and keeps supporting sections and sources below it. Use the download button for a complete offline copy.
+Opening a card retrieves its detail bundle and caches it for reuse. The Story tab opens first with the saved narrative and keeps supporting sections and sources below it.
