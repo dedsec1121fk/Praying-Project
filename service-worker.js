@@ -40,11 +40,16 @@ self.addEventListener('fetch',event=>{
     // releases it when the modal closes.
     if(url.pathname.includes('/web/data/detail-bundles/')){
       const warm=await caches.open(DETAIL_CACHE_NAME);
+      if(req.cache==='reload')return fetch(req);
       const hit=await warm.match(req,{ignoreSearch:true});if(hit)return hit;
       const offlineHit=await offline.match(req,{ignoreSearch:true});if(offlineHit)return offlineHit;
       try{const fresh=await fetch(req,{cache:'no-store'});if(fresh&&fresh.ok)warm.put(req,fresh.clone()).catch(()=>{});return fresh}catch(err){throw err}
     }
     if(isFreshCritical(url.pathname)){
+      if(url.searchParams.has('v') && req.cache!=='reload'){
+        const hit=await offline.match(req);
+        if(hit)return hit;
+      }
       try{const fresh=await fetch(req,{cache:'no-store'});if(fresh&&fresh.ok)offline.put(req,fresh.clone()).catch(()=>{});return fresh}
       catch(err){const cached=await offline.match(req,{ignoreSearch:true});if(cached)return cached;throw err}
     }

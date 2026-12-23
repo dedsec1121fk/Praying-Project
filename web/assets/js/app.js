@@ -105,10 +105,19 @@
     chain.push(fallbackIcon);
     return [...new Set(chain)];
   }
-  function preferredThumb(e){ return thumbChain(e)[0]||fallbackIcon; }
-  function installFallback(img,e){
-    const chain=thumbChain(e); let i=0;
-    img.addEventListener('error',()=>{ i++; if(i<chain.length) img.src=chain[i]; }, {once:false});
+  function setIcon(img,e){
+    if(img.dataset.entry===e.id && img.hasAttribute('src'))return;
+    const connection=navigator.connection;
+    const compact=img.id!=='modalImage' && (connection?.saveData || /2g|3g/.test(connection?.effectiveType||''));
+    const chain=thumbChain(compact?{...e,imageLocalReal:null}:e);
+    img.dataset.entry=e.id;
+    let i=0;
+    img.onerror=()=>{
+      if(++i>=chain.length){img.onerror=null;return}
+      img.src=chain[i];
+      if(img.id==='modalImage')updateCredit(e);
+    };
+    img.src=chain[0];
   }
 
   let activeDetail=null;
@@ -126,26 +135,8 @@
     modal.classList.remove('fallback-open');unloadActiveDetails();state.active=null;state.tab='description';
   }
 
-  // v29: details are grouped into small JSON bundles.  The raw bundle bytes
-  // can be prefetched/cached without parsing the stories into page memory.
-  // Only the selected record is retained as activeDetail, and it is released
-  // when the modal closes.
   const DETAIL_WARM_CACHE='praying-project-detail-bundles-v29';
   const OFFLINE_CACHE='praying-project-offline-v29';
-  let detailsWarmEnabled=false;
-  const bundleWarmPromises=new Map();
-  const bundleWarmQueued=new Set();
-  const bundleWarmQueue=[];
-  let bundleWarmActive=0;
-  const DETAIL_WARM_CONCURRENCY=2;
-
-  function canWarmDetails(){
-    if(!detailsWarmEnabled)return false;
-    if(!window.isSecureContext||!('caches' in window)||!navigator.onLine)return false;
-    const c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
-    if(c?.saveData)return false;
-    return true;
-  }
   function detailBundleUrl(e){return `web/data/detail-bundles/${e.detailBundle}?v=29`}
   function detailView(e){return activeDetail?.id===e.id?Object.assign({},e,activeDetail.data):e}
   async function cachedBundleResponse(e){
@@ -158,75 +149,44 @@
       return await offline.match(url,{ignoreSearch:true});
     }catch(_){return null}
   }
-  async function bundleAlreadyCached(e){return !!(await cachedBundleResponse(e))}
-  function pumpBundleWarmQueue(){
-    if(!canWarmDetails())return;
-    while(bundleWarmActive<DETAIL_WARM_CONCURRENCY&&bundleWarmQueue.length){
-      const e=bundleWarmQueue.shift(),key=e.detailBundle;
-      bundleWarmQueued.delete(key);if(bundleWarmPromises.has(key))continue;
-      bundleWarmActive++;
-      const promise=(async()=>{
-        try{
-          if(await bundleAlreadyCached(e))return true;
-          const url=detailBundleUrl(e),response=await fetch(url,{cache:'no-store',credentials:'same-origin'});
-          if(!response.ok)throw new Error(String(response.status));
-          const cache=await caches.open(DETAIL_WARM_CACHE);await cache.put(url,response.clone());return true;
-        }catch(_){return false}
-      })().finally(()=>{bundleWarmActive--;bundleWarmPromises.delete(key);pumpBundleWarmQueue()});
-      bundleWarmPromises.set(key,promise);
-    }
-  }
-  function queueDetailWarm(e,urgent=false){
-    if(!e?.detailBundle||!canWarmDetails())return Promise.resolve(false);
-    const key=e.detailBundle;if(bundleWarmPromises.has(key))return bundleWarmPromises.get(key);
-    if(!bundleWarmQueued.has(key)){bundleWarmQueued.add(key);urgent?bundleWarmQueue.unshift(e):bundleWarmQueue.push(e)}
-    else if(urgent){const i=bundleWarmQueue.findIndex(x=>x.detailBundle===key);if(i>0){const [x]=bundleWarmQueue.splice(i,1);bundleWarmQueue.unshift(x)}}
-    pumpBundleWarmQueue();return bundleWarmPromises.get(key)||Promise.resolve(false);
-  }
-  function warmCardsNearViewport(){
-    if(!canWarmDetails())return;
-    const root=document.getElementById('catalogSection');if(!root)return;
-    const rr=root.getBoundingClientRect(),margin=Math.max(1700,rr.height*3);
-    for(const card of cardGrid.querySelectorAll('.saint-card[data-id]')){
-      const r=card.getBoundingClientRect();if(r.bottom>=rr.top-margin&&r.top<=rr.bottom+margin){const e=byId.get(card.dataset.id);if(e)queueDetailWarm(e,false)}
-    }
-  }
-  function warmAllBundlesInBackground(){
-    if(!canWarmDetails())return;
-    const seen=new Set();
-    for(const e of entries){if(e.detailBundle&&!seen.has(e.detailBundle)){seen.add(e.detailBundle);queueDetailWarm(e,false)}}
-  }
-  let warmScrollTimer=0;
-  function scheduleWarmCards(){clearTimeout(warmScrollTimer);warmScrollTimer=setTimeout(()=>warmCardsNearViewport(),60)}
-
   async function ensureDetails(e){
     if(!e.detailBundle)throw new Error('Missing detail bundle');
-    const token=++detailLoadToken,key=e.detailBundle;
-    if(bundleWarmQueued.has(key)&&!bundleWarmPromises.has(key)){
-      const i=bundleWarmQueue.findIndex(x=>x.detailBundle===key);if(i>=0)bundleWarmQueue.splice(i,1);bundleWarmQueued.delete(key);
-    }
-    const warming=bundleWarmPromises.get(key);if(warming){try{await warming}catch(_){}}
-    if(token!==detailLoadToken||state.active!==e.id)throw new Error('Detail load cancelled');
+    const token=++detailLoadToken;
+    const url=detailBundleUrl(e);
     let response=await cachedBundleResponse(e);
-    if(!response){
-      response=await fetch(detailBundleUrl(e),{cache:'no-store',credentials:'same-origin'});
-      if(!response.ok)throw new Error(`Could not load ${detailBundleUrl(e)} (${response.status})`);
-      if('caches' in window)try{const cache=await caches.open(DETAIL_WARM_CACHE);await cache.put(detailBundleUrl(e),response.clone())}catch(_){}
+    let data;
+    if(response){
+      try{data=(await response.json()).entries?.[e.id]}catch(_){}
     }
-    const payload=await response.json();
+    if(!data){
+      const controller=new AbortController();
+      const timeout=setTimeout(()=>controller.abort(),15000);
+      try{
+        response=await fetch(url,{cache:'reload',credentials:'same-origin',signal:controller.signal});
+        if(!response.ok)throw new Error('Profile request failed: '+response.status);
+        const raw=await response.text();
+        data=JSON.parse(raw).entries?.[e.id];
+        if(!data)throw new Error('Missing profile: '+e.id);
+        if('caches' in window)caches.open(DETAIL_WARM_CACHE)
+          .then(cache=>cache.put(url,new Response(raw,{headers:{'Content-Type':'application/json'}}))).catch(()=>{});
+      }finally{clearTimeout(timeout)}
+    }
     if(token!==detailLoadToken||state.active!==e.id)throw new Error('Detail load cancelled');
-    const data=payload?.entries?.[e.id];if(!data)throw new Error(`Entry missing from ${e.detailBundle}`);
     activeDetail={id:e.id,data};return data;
   }
 
   function setModalMedia(e){
-    const lang=state.lang, img=document.getElementById('modalImage'), credit=document.getElementById('modalImageCredit');
-    img.onerror=null; installFallback(img,e); img.src=preferredThumb(e); img.alt=locText(e.name?.[lang]||e.name?.en||'',lang);
-    if(e.imageLocalReal&&e.imageMeta?.sourceUrl){
+    const lang=state.lang, img=document.getElementById('modalImage');
+    setIcon(img,e); img.alt=locText(e.name?.[lang]||e.name?.en||'',lang);
+    updateCredit(e);
+  }
+  function updateCredit(e){
+    const lang=state.lang,img=document.getElementById('modalImage'),credit=document.getElementById('modalImageCredit');
+    if(e.imageLocalReal&&img.src===imageUrl(e.imageLocalReal)&&e.imageMeta?.sourceUrl){
       credit.hidden=false; credit.href=e.imageMeta.sourceUrl;
       const license=locText(e.imageMeta.license||'',lang);
       credit.textContent=lang==='el'?`${UI.el.imageSource} — Wikimedia Commons${license?` — ${license}`:''}`:locText(e.imageMeta.credit?.en||UI.en.imageSource,'en');
-    }else if(e.imageQuality?.label){
+    }else if(!e.imageLocalReal&&img.src!==fallbackIcon&&e.imageQuality?.label){
       credit.hidden=false; credit.removeAttribute('href'); credit.textContent=locText(e.imageQuality.label?.[lang]||e.imageQuality.label?.en||'',lang);
     }else{
       credit.hidden=false; credit.removeAttribute('href'); credit.textContent=UI[lang].localIllustration;
@@ -280,6 +240,13 @@
     document.getElementById('modalCategory').textContent=UI[lang].category[e.category]||locText(e.category,lang);
     const body=document.getElementById('tabBody');body.replaceChildren(); const status=document.createElement('div'); status.className='detail-loading';
     status.innerHTML=`<span class="detail-spinner" aria-hidden="true"></span><strong>${escapeHtml(error?UI[lang].detailError:UI[lang].detailLoading)}</strong>`; body.append(status);
+    if(error){
+      status.querySelector('.detail-spinner')?.remove();
+      const retry=document.createElement('button');
+      retry.type='button';retry.className='retry-detail';
+      retry.textContent=lang==='el'?'Δοκιμάστε ξανά':'Try again';
+      retry.onclick=()=>openEntry(e.id);status.append(retry);
+    }
     document.getElementById('modalNotice').hidden=true; document.querySelectorAll('.tab').forEach(t=>{t.disabled=true;t.classList.toggle('active',t.dataset.tab===state.tab)});
   }
   function populateModal(){
@@ -296,10 +263,30 @@
       addMetadata(body,e.metadata,lang);
       addSection(body,UI[lang].description,(e.description&&e.description[lang])||(e.description&&e.description.en)||(e.story&&e.story[lang])||(e.story&&e.story.en)||'—','description-section');
     }else if(state.tab==='story'){
+      const local=v=>typeof v==='string'?v:(v?.[lang]||v?.en||'');
+      const seen=new Set();
+      function section(title,value,cls='long'){
+        const t=String(local(value)).trim();
+        const key=t.replace(/\s+/g,' ');
+        if(!key||seen.has(key))return;
+        seen.add(key);addSection(body,local(title),t,cls);
+      }
       const k=e.knowledge?.[lang]||e.knowledge?.en;
-      if(k?.sections?.length){const q=document.createElement('div');q.className='profile-quality';q.textContent=locText(e.contentQuality?.label?.[lang]||e.contentQuality?.label?.en||UI[lang].detailed,lang);body.append(q);const qualityNote=e.contentQuality?.note?.[lang]||e.contentQuality?.note?.en;if(qualityNote)addSection(body,lang==='el'?'Τεκμηρίωση & βεβαιότητα':'Evidence & certainty',qualityNote,'quality-note');for(const s of k.sections)addSection(body,(typeof s.title==='object'?(s.title?.[lang]||s.title?.en):s.title)||'',typeof s.text==='object'?(s.text?.[lang]||s.text?.en):s.text,'long');addSources(body,(k.sources&&k.sources.length?k.sources:e.sources)||[],lang)}
-      else if(e.profile?.[lang]){const q=document.createElement('div');q.className='profile-quality';q.textContent=UI[lang].localRecord;body.append(q);const profile=e.profile[lang];for(const key of ['overview','identity','sources','commemoration','names'])addSection(body,UI[lang][key]||key,profile[key]);addSources(body,e.sources||[],lang)}
-      else addSection(body,UI[lang].story,(e.story&&e.story[lang])||(e.story&&e.story.en)||'—');
+      const profile=e.profile?.[lang]||e.profile?.en;
+      section(UI[lang].story,local(e.story)||profile?.overview||e.description);
+      const label=local(e.contentQuality?.label);
+      if(label){
+        const badge=document.createElement('div');badge.className='profile-quality';
+        badge.textContent=label;body.append(badge);
+      }
+      if(k?.sections?.length){
+        for(const item of k.sections)section(item.title,item.text);
+      }else if(profile){
+        for(const key of ['overview','identity','sources','commemoration','names'])section(UI[lang][key]||key,profile[key]);
+      }
+      if(!seen.size)section(UI[lang].story,lang==='el'?'Δεν υπάρχει ακόμη αφήγηση.':'No narrative is available yet.');
+      section(lang==='el'?'Τεκμηρίωση & βεβαιότητα':'Evidence & certainty',e.contentQuality?.note,'quality-note');
+      addSources(body,k?.sources?.length?k.sources:e.sources,lang);
     }else if(state.tab==='prayer'){
       addSection(body,UI[lang].prayer,(e.prayer&&e.prayer[lang])||(e.prayer&&e.prayer.en)||'—','prayer-section');
     }
@@ -308,9 +295,9 @@
   }
   async function openEntry(id){
     const e=byId.get(id); if(!e)return;
-    unloadActiveDetails(); state.active=id; state.tab='description'; populateModalLoading(e); showModalSafe();
+    unloadActiveDetails(); state.active=id; state.tab='description'; modal.scrollTop=0; modal.querySelector('.modal-content').scrollTop=0; populateModalLoading(e); showModalSafe();
     try{ await ensureDetails(e); if(state.active!==id)return; modal.dataset.loading='false'; document.querySelectorAll('.tab').forEach(t=>t.disabled=false); populateModal(); }
-    catch(err){ if(String(err?.message||err)!=='Detail load cancelled')console.error(err); if(state.active===id)populateModalLoading(e,true); }
+    catch(err){ if(err.message==='Detail load cancelled')return;console.error(err); if(state.active===id)populateModalLoading(e,true); }
   }
 
   function createCard(e){
@@ -319,45 +306,31 @@
     card.setAttribute('aria-label',locText(e.name?.[state.lang]||e.name?.en||e.id,state.lang));
     const media=document.createElement('div'); media.className='saint-card-media';
     const img=document.createElement('img');
-    img.loading='lazy'; img.decoding='async'; img.alt=locText(e.name?.[state.lang]||e.name?.en||'',state.lang); img.src=preferredThumb(e); installFallback(img,e);
+    img.loading='lazy'; img.decoding='async'; img.alt=locText(e.name?.[state.lang]||e.name?.en||'',state.lang); setIcon(img,e);
     media.append(img);
     const name=document.createElement('div'); name.className='saint-card-name'; name.textContent=locText(e.name?.[state.lang]||e.name?.en||e.id,state.lang);
     card.append(media,name);
-    // Warm raw detail bytes just before likely interaction; nothing is executed
-    // or retained as active story data until the card is actually opened.
-    card.addEventListener('pointerenter',()=>queueDetailWarm(e,true),{passive:true});
-    card.addEventListener('pointerdown',()=>queueDetailWarm(e,true),{passive:true});
-    card.addEventListener('focus',()=>queueDetailWarm(e,true),{passive:true});
     card.addEventListener('click',()=>openEntry(e.id));
     return card;
   }
 
+  let renderFrame;
   function renderCards(){
+    cancelAnimationFrame(renderFrame);
     const list=matches();
-    emptyState.hidden=list.length!==0;
-    matchCount.textContent=state.query.trim()?`${list.length} ${list.length===1?UI[state.lang].result:UI[state.lang].results}`:`${entries.length}`;
-    const frag=document.createDocumentFragment();
-    for(const e of list)frag.append(createCard(e));
-    cardGrid.replaceChildren(frag);
-    requestAnimationFrame(updateScrollGuide);
-    scheduleWarmCards();
-  }
-
-  async function renderCardsChunked(onProgress){
-    const list=matches();
-    emptyState.hidden=list.length!==0;
+    emptyState.hidden=!!list.length;
     matchCount.textContent=state.query.trim()?`${list.length} ${list.length===1?UI[state.lang].result:UI[state.lang].results}`:`${entries.length}`;
     cardGrid.replaceChildren();
-    const batch=72;
-    for(let i=0;i<list.length;i+=batch){
+    let offset=0;
+    function appendBatch(){
       const frag=document.createDocumentFragment();
-      for(const e of list.slice(i,i+batch))frag.append(createCard(e));
+      const end=Math.min(offset+(offset?64:32),list.length);
+      while(offset<end)frag.append(createCard(list[offset++]));
       cardGrid.append(frag);
-      onProgress?.(Math.min(1,(i+batch)/Math.max(1,list.length)));
-      await new Promise(r=>requestAnimationFrame(r));
+      if(offset<list.length)renderFrame=requestAnimationFrame(appendBatch);
+      else requestAnimationFrame(updateScrollGuide);
     }
-    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-    updateScrollGuide();
+    appendBatch();
   }
 
   function translate(skipRender=false){
@@ -371,71 +344,15 @@
     if(state.active){const e=byId.get(state.active);if(e&&activeDetail?.id===e.id)populateModal();else if(e)populateModalLoading(e)}
   }
 
-  function loadImageFully(url){
-    return new Promise((resolve,reject)=>{
-      const img=new Image();let settled=false;
-      const finish=async(ok)=>{
-        if(settled)return;settled=true;img.onload=img.onerror=null;
-        if(!ok){reject(new Error(`Image failed: ${url}`));return}
-        try{if(img.decode)await img.decode()}catch(_){}
-        resolve();
-      };
-      img.decoding='async';img.onload=()=>finish(true);img.onerror=()=>finish(false);img.src=url;
-    });
-  }
-  async function preloadCatalogImages(onProgress){
-    const total=entries.length;
-    let done=0,cursor=0;
-    const worker=async()=>{
-      while(true){
-        const i=cursor++;if(i>=total)return;
-        const e=entries[i],chain=thumbChain(e);
-        let loaded=false,last=null;
-        for(const src of chain){
-          try{await loadImageFully(src);loaded=true;break}catch(err){last=err}
-        }
-        if(!loaded)throw last||new Error(`Could not load image for ${e.id}`);
-        done++;onProgress?.(done/Math.max(1,total));
-      }
-    };
-    await Promise.all(Array.from({length:Math.min(12,total)},worker));
-  }
-
-  async function runStartup(){
-    const loader=document.getElementById('startupLoader'); if(!loader){ renderCards(); return; }
-    const pct=document.getElementById('startupPct'),bar=document.getElementById('startupBar');
-    const setProgress=(p)=>{
-      p=Math.max(0,Math.min(1,p||0));
-      if(pct)pct.textContent=`${Math.floor(p*100)}%`;
-      if(bar)bar.style.transform=`scaleX(${p})`;
-    };
-    setProgress(.08);
-    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-    try{
-      // Only the catalog shell is prepared here: names/cards + images.
-      // No story, prayer, Psalm, parable or dossier file is requested.
-      let imagePart=0,cardPart=0;
-      const updateCombined=()=>setProgress(.08+imagePart*.82+cardPart*.10);
-      await Promise.all([
-        preloadCatalogImages(f=>{imagePart=f;updateCombined()}),
-        renderCardsChunked(f=>{cardPart=f;updateCombined()})
-      ]);
-      setProgress(1);
-      await new Promise(r=>setTimeout(r,140));
-      loader.classList.add('done');document.body.classList.remove('startup-lock');setTimeout(()=>loader.remove(),300);
-      // Only after the user is inside the catalog do we begin low-priority
-      // detail warming. Startup itself remains names/cards/images only.
-      detailsWarmEnabled=true;
-      warmCardsNearViewport();
-      setTimeout(()=>{const idle2=window.requestIdleCallback||((fn)=>setTimeout(fn,500));idle2(warmAllBundlesInBackground,{timeout:5000})},2500);
-      const idle=window.requestIdleCallback||((fn)=>setTimeout(fn,250));
-      idle(()=>ensureSearchMetadata().catch(err=>console.warn(err)));
-    }catch(err){
-      console.error('Catalog shell preload failed',err);
-      loader.classList.add('load-error');
-      if(pct)pct.textContent='!';
-      if(bar)bar.style.transform='scaleX(1)';
-      // Fail closed: the catalog is not shown until every shell image has a usable source.
+  function runStartup(){
+    renderCards();
+    const loader=document.getElementById('startupLoader');
+    document.body.classList.remove('startup-lock');
+    if(loader){
+      document.getElementById('startupPct').textContent='100%';
+      document.getElementById('startupBar').style.transform='scaleX(1)';
+      loader.classList.add('done');
+      setTimeout(()=>loader.remove(),300);
     }
   }
 
@@ -470,7 +387,7 @@
     scrollThumb.style.transform=`translateY(${(ratio*travel).toFixed(1)}px)`;if(scrollPercent)scrollPercent.textContent=`${Math.round(ratio*100)}%`;
     const guide=document.getElementById('scrollGuide');if(guide)guide.classList.toggle('inactive',max<2);
   }
-  let scrollRaf=0;catalogSection?.addEventListener('scroll',()=>{if(scrollRaf)return;scrollRaf=requestAnimationFrame(()=>{scrollRaf=0;updateScrollGuide();scheduleWarmCards()})},{passive:true});
+  let scrollRaf=0;catalogSection?.addEventListener('scroll',()=>{if(scrollRaf)return;scrollRaf=requestAnimationFrame(()=>{scrollRaf=0;updateScrollGuide();})},{passive:true});
   window.addEventListener('resize',updateScrollGuide,{passive:true});
   let thumbDrag=null;
   scrollThumb?.addEventListener('pointerdown',e=>{e.preventDefault();thumbDrag={id:e.pointerId,startY:e.clientY,startTop:catalogSection.scrollTop};try{scrollThumb.setPointerCapture(e.pointerId)}catch(_){}});

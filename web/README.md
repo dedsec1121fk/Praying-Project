@@ -46,7 +46,7 @@ Files involved:
 - `assets/js/app.js` — responsive catalog, rich search, metadata display, scroll guide, offline installer, language switch, and detail viewer.
 - `assets/css/styles.css` — cloud background, card grid, scroll guide, offline UI, and modal styling.
 - `data/runtime-index.js` — lightweight startup/search index.
-- `data/detail-bundles/` — compact JSON bundles (up to 12 records each) warmed after startup; only the tapped record is parsed into active page memory.
+- `data/detail-bundles/` — compact JSON bundles (up to 12 records each) loaded on demand; only the tapped record is parsed into active page memory.
 - `data/v24-expansion.js` — additional lesser-known saints/beings, Psalms, parables, and Scripture stories.
 - `data/image-sources.json` / `data/media-manifest.js` — verified image source mappings.
 - `images/catalog/` — dedicated repository fallback images for every record.
@@ -76,6 +76,6 @@ node --check service-worker.js
 
 ## Startup loading
 
-After language selection, the startup screen shows only a percentage and progress bar. Startup prepares the lightweight catalog shell: **names/cards plus the 1,186 card images**. Long-form stories, prayers, parables, Psalms, biographies, sources, and metadata dossiers do **not** delay entry.
+The first visit asks for a language. Subsequent visits reuse it until you switch languages in the search bar. The first 32 cards appear without waiting for image downloads. The rest are added in batches, with lazy images and local fallbacks.
 
-Once the catalog is visible, small detail bundles near the current scroll position are warmed as raw Cache Storage bytes. Opening a card parses only that record; closing the card releases the parsed dossier from active page memory. The remaining bundles can warm later at low concurrency, while the explicit offline-download button is still the only action that intentionally installs the complete site for offline use.
+Opening a card retrieves its detail bundle and caches it for reuse. The Story tab starts with the saved narrative and keeps supporting sections and sources below it. Use the download button for a complete offline copy.

@@ -583,3 +583,6 @@ html,body{overflow:hidden}
 .startup-loader:not(.done){opacity:1!important;visibility:visible!important;pointer-events:auto!important}
 body.startup-lock{overflow:hidden!important}
 body.startup-lock .web-app{visibility:hidden!important;pointer-events:none!important}
+
+.retry-detail{border:0;border-radius:1rem;padding:.7rem 1rem;background:#bde7ff;color:#10203a;font-weight:700;cursor:pointer}
+.modal-content{min-width:0;overflow-wrap:anywhere}
