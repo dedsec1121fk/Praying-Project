@@ -64,15 +64,14 @@
     "EG",
     "SA",
     "GM",
-    "PL",
-    "ID"
+    "PL"
   ],
   "schema": 1,
   "selected": {
-    "capital": "Havana",
-    "country": "Cuba",
-    "iso2": "CU",
-    "timezone": "America/Havana"
+    "capital": "Jakarta",
+    "country": "Indonesia",
+    "iso2": "ID",
+    "timezone": "Asia/Jakarta"
   },
-  "selection_period": "2026-12-23"
+  "selection_period": "2026-12-24"
 }
