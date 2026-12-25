@@ -63,15 +63,14 @@
     "IN",
     "EG",
     "SA",
-    "GM",
-    "PL"
+    "GM"
   ],
   "schema": 1,
   "selected": {
-    "capital": "Jakarta",
-    "country": "Indonesia",
-    "iso2": "ID",
-    "timezone": "Asia/Jakarta"
+    "capital": "Warsaw",
+    "country": "Poland",
+    "iso2": "PL",
+    "timezone": "Europe/Warsaw"
   },
-  "selection_period": "2026-12-24"
+  "selection_period": "2026-12-25"
 }
