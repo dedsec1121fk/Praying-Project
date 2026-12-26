@@ -62,15 +62,14 @@
     "ZA",
     "IN",
     "EG",
-    "SA",
-    "GM"
+    "SA"
   ],
   "schema": 1,
   "selected": {
-    "capital": "Warsaw",
-    "country": "Poland",
-    "iso2": "PL",
-    "timezone": "Europe/Warsaw"
+    "capital": "Banjul",
+    "country": "Gambia",
+    "iso2": "GM",
+    "timezone": "Africa/Banjul"
   },
-  "selection_period": "2026-12-25"
+  "selection_period": "2026-12-26"
 }
