@@ -61,15 +61,14 @@
     "KG",
     "ZA",
     "IN",
-    "EG",
-    "SA"
+    "EG"
   ],
   "schema": 1,
   "selected": {
-    "capital": "Banjul",
-    "country": "Gambia",
-    "iso2": "GM",
-    "timezone": "Africa/Banjul"
+    "capital": "Riyadh",
+    "country": "Saudi Arabia",
+    "iso2": "SA",
+    "timezone": "Asia/Riyadh"
   },
-  "selection_period": "2026-12-26"
+  "selection_period": "2026-12-27"
 }
