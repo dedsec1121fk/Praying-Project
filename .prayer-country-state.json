@@ -60,15 +60,14 @@
     "HN",
     "KG",
     "ZA",
-    "IN",
-    "EG"
+    "IN"
   ],
   "schema": 1,
   "selected": {
-    "capital": "Riyadh",
-    "country": "Saudi Arabia",
-    "iso2": "SA",
-    "timezone": "Asia/Riyadh"
+    "capital": "Cairo",
+    "country": "Egypt",
+    "iso2": "EG",
+    "timezone": "Africa/Cairo"
   },
-  "selection_period": "2026-12-27"
+  "selection_period": "2026-12-28"
 }
