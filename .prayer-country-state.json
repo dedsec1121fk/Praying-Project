@@ -59,15 +59,14 @@
     "MN",
     "HN",
     "KG",
-    "ZA",
-    "IN"
+    "ZA"
   ],
   "schema": 1,
   "selected": {
-    "capital": "Cairo",
-    "country": "Egypt",
-    "iso2": "EG",
-    "timezone": "Africa/Cairo"
+    "capital": "New Delhi",
+    "country": "India",
+    "iso2": "IN",
+    "timezone": "Asia/Kolkata"
   },
-  "selection_period": "2026-12-28"
+  "selection_period": "2026-12-29"
 }
