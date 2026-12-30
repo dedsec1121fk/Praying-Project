@@ -58,15 +58,14 @@
     "US",
     "MN",
     "HN",
-    "KG",
-    "ZA"
+    "KG"
   ],
   "schema": 1,
   "selected": {
-    "capital": "New Delhi",
-    "country": "India",
-    "iso2": "IN",
-    "timezone": "Asia/Kolkata"
+    "capital": "Pretoria",
+    "country": "South Africa",
+    "iso2": "ZA",
+    "timezone": "Africa/Johannesburg"
   },
-  "selection_period": "2026-12-29"
+  "selection_period": "2026-12-30"
 }
