@@ -57,15 +57,14 @@
     "AU",
     "US",
     "MN",
-    "HN",
-    "KG"
+    "HN"
   ],
   "schema": 1,
   "selected": {
-    "capital": "Pretoria",
-    "country": "South Africa",
-    "iso2": "ZA",
-    "timezone": "Africa/Johannesburg"
+    "capital": "Bishkek",
+    "country": "Kyrgyzstan",
+    "iso2": "KG",
+    "timezone": "Asia/Bishkek"
   },
-  "selection_period": "2026-12-30"
+  "selection_period": "2026-12-31"
 }
