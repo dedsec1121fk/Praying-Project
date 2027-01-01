@@ -56,15 +56,14 @@
     "BY",
     "AU",
     "US",
-    "MN",
-    "HN"
+    "MN"
   ],
   "schema": 1,
   "selected": {
-    "capital": "Bishkek",
-    "country": "Kyrgyzstan",
-    "iso2": "KG",
-    "timezone": "Asia/Bishkek"
+    "capital": "Tegucigalpa",
+    "country": "Honduras",
+    "iso2": "HN",
+    "timezone": "America/Tegucigalpa"
   },
-  "selection_period": "2026-12-31"
+  "selection_period": "2027-01-01"
 }
