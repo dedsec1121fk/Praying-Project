@@ -55,15 +55,14 @@
     "LR",
     "BY",
     "AU",
-    "US",
-    "MN"
+    "US"
   ],
   "schema": 1,
   "selected": {
-    "capital": "Tegucigalpa",
-    "country": "Honduras",
-    "iso2": "HN",
-    "timezone": "America/Tegucigalpa"
+    "capital": "Ulan Bator",
+    "country": "Mongolia",
+    "iso2": "MN",
+    "timezone": "Asia/Ulaanbaatar"
   },
-  "selection_period": "2027-01-01"
+  "selection_period": "2027-01-02"
 }
